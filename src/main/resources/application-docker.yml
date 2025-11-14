@@ -1,0 +1,23 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth_service
+          uri: http://fitcrm-security-service:8082
+          predicates:
+            - Path=/auth/login,/auth/refresh,/auth/logout
+          filters:
+            - RewritePath=/auth/(?<segment>.*), /auth/${segment}
+
+        - id: user_service_api
+          uri: http://fitcrm-user-service:8081
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - JwtAuthGatewayFilter
+            - RewritePath=/api/users/(?<segment>.*), /api/users/${segment}
+
+logging:
+  level:
+    com.fitcrm.user: INFO
+    org.springframework: WARN

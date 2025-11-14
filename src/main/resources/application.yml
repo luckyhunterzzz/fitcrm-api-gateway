@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: fitcrm-api-gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: auth_login_refresh_logout
+          uri: http://localhost:8082
+          predicates:
+            - Path=/auth/login,/auth/refresh,/auth/logout
+          filters:
+            - RewritePath=/auth/(?<segment>.*), /auth/${segment}
+
+        - id: user_service_api
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - JwtAuthGatewayFilter
+            - RewritePath=/api/users/(?<segment>.*), /api/users/${segment}
+
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,info,metrics
+    endpoint:
+      health:
+        show-details: always
+
+server:
+  port: 8083
+
+security:
+  jwt:
+    signing-key: ${JWT_SIGNING_KEY}
