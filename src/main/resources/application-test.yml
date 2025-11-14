@@ -1,0 +1,3 @@
+security:
+  jwt:
+    signing-key: test
